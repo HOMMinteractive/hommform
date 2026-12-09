@@ -86,3 +86,15 @@
     value: settings['textMailTemplatePath'],
     suggestTemplates: true,
 }) }}
+
+<hr>
+
+{{ forms.booleanMenuField({
+    label: 'Allow unsigned confirmation texts (deprecated)'|t('hommform'),
+    id: 'allowUnsignedConfirmation',
+    name: 'allowUnsignedConfirmation',
+    value: settings['allowUnsignedConfirmation'],
+    includeEnvVars: true,
+    instructions: 'Deprecated, will be removed in the next major release. Unsigned confirmation texts can be abused to send arbitrary mail. Sign the confirmation text in your form template (`entry.confirmation|hash`) and disable this setting. When disabled, unsigned texts are ignored: the form is still saved and the notification is sent, only the confirmation mail is skipped.'|t('hommform'),
+    warning: settings.getAllowUnsignedConfirmation() ? 'Unsigned confirmation texts are accepted.'|t('hommform') : null,
+}) }}

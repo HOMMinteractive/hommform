@@ -39,4 +39,7 @@ return [
     'Leave empty to use the default template' => 'Leer lassen, um das Standard-Template zu verwenden',
     'Custom template path for text mails' => 'Benutzerdefinierter Template-Pfad für Text-Mails',
     'Allowed file types (comma separated)' => 'Zulässige Dateitypen (durch Komma getrennt)',
+    'Allow unsigned confirmation texts (deprecated)' => 'Unsignierte Bestätigungstexte erlauben (veraltet)',
+    'Deprecated, will be removed in the next major release. Unsigned confirmation texts can be abused to send arbitrary mail. Sign the confirmation text in your form template (`entry.confirmation|hash`) and disable this setting. When disabled, unsigned texts are ignored: the form is still saved and the notification is sent, only the confirmation mail is skipped.' => 'Veraltet, wird im nächsten Major-Release entfernt. Unsignierte Bestätigungstexte können missbraucht werden, um beliebige E-Mails zu versenden. Signieren Sie den Bestätigungstext im Formular-Template (`entry.confirmation|hash`) und deaktivieren Sie diese Einstellung. Wenn deaktiviert, werden unsignierte Texte ignoriert: Das Formular wird trotzdem gespeichert und die Benachrichtigung versendet, nur die Bestätigungsmail entfällt.',
+    'Unsigned confirmation texts are accepted.' => 'Unsignierte Bestätigungstexte werden akzeptiert.',
 ];

@@ -12,6 +12,7 @@ namespace homm\hommform\models;
 
 
 use craft\base\Model;
+use craft\helpers\App;
 
 /**
  * HOMM Form Settings Model
@@ -52,8 +53,29 @@ class Settings extends Model
 
     public ?string $textMailTemplatePath = null;
 
+    /**
+     * Whether an unsigned `confirmation` body param is still accepted.
+     *
+     * Accepts a boolean or an environment variable (e.g. `$HOMM_FORM_ALLOW_UNSIGNED_CONFIRMATION`).
+     *
+     * @deprecated in 4.1.0. Will be removed in the next major release, which only accepts signed
+     * confirmation texts (`entry.confirmation|hash`). Unsigned confirmation texts can be abused to
+     * send arbitrary mail to arbitrary addresses through the site's mailer.
+     */
+    public bool|string $allowUnsignedConfirmation = true;
+
     // Public Methods
     // =========================================================================
+
+    /**
+     * Returns the parsed value of [[allowUnsignedConfirmation]] (environment variables resolved).
+     *
+     * @since 4.1.0
+     */
+    public function getAllowUnsignedConfirmation(): bool
+    {
+        return App::parseBooleanEnv($this->allowUnsignedConfirmation) ?? true;
+    }
 
     /**
      * Returns the validation rules for attributes.
@@ -88,6 +110,8 @@ class Settings extends Model
 
             ['textMailTemplatePath', 'string'],
             ['textMailTemplatePath', 'default', 'value' => null],
+
+            ['allowUnsignedConfirmation', 'safe'],
         ];
     }
 }

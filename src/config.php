@@ -41,4 +41,9 @@ return [
     // custom templates for the notification emails
     'htmlMailTemplatePath' => null,
     'textMailTemplatePath' => null,
+
+    // DEPRECATED, will be removed in the next major release: accept unsigned `confirmation` texts.
+    // Unsigned confirmation texts can be abused to send arbitrary mail. Sign the text in the
+    // form template (`entry.confirmation|hash`) and set this to false.
+    'allowUnsignedConfirmation' => App::env('HOMM_FORM_ALLOW_UNSIGNED_CONFIRMATION') ?? true,
 ];
