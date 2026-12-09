@@ -22,6 +22,7 @@ use craft\web\View;
 use DateTime;
 use homm\hommform\HOMMForm;
 use homm\hommform\models\Submission;
+use Symfony\Component\Mime\Address;
 use yii\web\Request;
 
 /**
@@ -32,6 +33,16 @@ use yii\web\Request;
 class SubmitService extends Component
 {
     private const RECAPTCHA_URL = 'https://www.google.com/recaptcha/api/siteverify';
+
+    /**
+     * Maximum length of an unsigned confirmation text (signed texts are not limited).
+     */
+    public const UNSIGNED_CONFIRMATION_MAX_LENGTH = 20000;
+
+    /**
+     * Deprecation key used for the Craft deprecation log.
+     */
+    public const DEPRECATION_KEY_UNSIGNED_CONFIRMATION = 'hommform.unsignedConfirmation';
 
     private function getAllowedFileTypes(): array
     {
@@ -133,6 +144,109 @@ class SubmitService extends Component
         return true;
     }
 
+    /**
+     * Resolves the `confirmation` body param to the text of the confirmation mail.
+     *
+     * - A signed value (`entry.confirmation|hash`) is always accepted.
+     * - A value that looks signed but has an invalid signature is ignored.
+     * - An unsigned value is only accepted while `allowUnsignedConfirmation` is enabled
+     *   (deprecated, logged to the Craft deprecation log).
+     *
+     * Returns `null` when no confirmation mail should be sent. Never throws, so the
+     * submission and the notification mail are not affected.
+     *
+     * @since 4.1.0
+     */
+    public function resolveConfirmation(mixed $value): ?string
+    {
+        if (! is_string($value) || trim($value) === '') {
+            return null;
+        }
+
+        $signed = $this->validateSignedValue($value);
+        if ($signed !== null) {
+            return trim($signed) !== '' ? $signed : null;
+        }
+
+        if ($this->looksSigned($value)) {
+            Craft::warning('HOMM Form: the confirmation text has an invalid signature; no confirmation mail is sent.', __METHOD__);
+            return null;
+        }
+
+        if (! HOMMForm::$plugin->getSettings()->getAllowUnsignedConfirmation()) {
+            Craft::warning('HOMM Form: an unsigned confirmation text was ignored (allowUnsignedConfirmation is disabled); sign it with `|hash`.', __METHOD__);
+            return null;
+        }
+
+        Craft::warning('HOMM Form: an unsigned confirmation text was accepted; sign it with `|hash` and disable allowUnsignedConfirmation.', __METHOD__);
+        Craft::$app->getDeprecator()->log(
+            self::DEPRECATION_KEY_UNSIGNED_CONFIRMATION,
+            'HOMM Form received an unsigned `confirmation` text. Sign it in the form template ' .
+            '(`{{ hiddenInput(\'confirmation\', entry.confirmation|hash) }}`) and set `allowUnsignedConfirmation` to `false`. ' .
+            'Unsigned confirmation texts can be abused to send arbitrary mail and will be rejected in the next major release.'
+        );
+
+        if (mb_strlen($value) > self::UNSIGNED_CONFIRMATION_MAX_LENGTH) {
+            Craft::warning('HOMM Form: an unsigned confirmation text exceeds ' . self::UNSIGNED_CONFIRMATION_MAX_LENGTH . ' characters; no confirmation mail is sent.', __METHOD__);
+            return null;
+        }
+
+        return $value;
+    }
+
+    /**
+     * Validates a value signed with Craft's `|hash` filter and returns the plain text, or `null`.
+     *
+     * Browsers submit line breaks as CRLF, while the signed text may contain LF only (and
+     * vice versa), so both variants are checked.
+     */
+    private function validateSignedValue(string $value): ?string
+    {
+        $security = Craft::$app->getSecurity();
+        $candidates = array_unique([
+            $value,
+            str_replace("\r\n", "\n", $value),
+            preg_replace('/(?<!\r)\n/', "\r\n", $value),
+        ]);
+
+        foreach ($candidates as $candidate) {
+            $data = $security->validateData($candidate);
+            if ($data !== false) {
+                return $data;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Whether a value has the shape of a `|hash` signed value (64 hex characters HMAC prefix).
+     */
+    private function looksSigned(string $value): bool
+    {
+        return (bool) preg_match('/^[0-9a-f]{64}/', $value);
+    }
+
+    /**
+     * Whether the given string is a single valid e-mail address as accepted by the mailer.
+     *
+     * @since 4.1.0
+     */
+    public function isValidEmail(?string $email): bool
+    {
+        if ($email === null || $email === '') {
+            return false;
+        }
+
+        try {
+            new Address($email);
+        } catch (\Throwable) {
+            return false;
+        }
+
+        return true;
+    }
+
     public function parseSubmission(Request $request): Submission
     {
         $dateCreated = new DateTime();
@@ -147,11 +261,12 @@ class SubmitService extends Component
         $submission->subject = $request->getValidatedBodyParam('subject');
 
         $replyToField = $request->getValidatedBodyParam('replyto');
-        $submission->replyto = $bodyParams[$replyToField] ?? null;
+        $replyto = is_string($replyToField) ? ($bodyParams[$replyToField] ?? null) : null;
+        $submission->replyto = is_string($replyto) ? $replyto : null;
 
         $submission->ip = $request->getUserIP();
         $submission->recaptchaResponse = $request->getBodyParam('g-recaptcha-response');
-        $submission->confirmation = $request->getBodyParam('confirmation');
+        $submission->confirmation = $this->resolveConfirmation($request->getBodyParam('confirmation'));
 
         // remove the elements that belong in the payload instead of the
         // metadata object
@@ -291,6 +406,13 @@ class SubmitService extends Component
 
     public function send(string $receivers, ?string $replyto, string $subject, array $payload, ?string $confirmation = null): bool
     {
+        // invalid addresses (incl. header injection attempts) are neither used as reply-to
+        // nor as recipient of the confirmation mail
+        if ($replyto !== null && ! $this->isValidEmail($replyto)) {
+            Craft::warning('HOMM Form: the reply-to address is invalid; it is not used and no confirmation mail is sent.', __METHOD__);
+            $replyto = null;
+        }
+
         // send notification to configured recipients first
         $message = Craft::$app->getMailer()->compose()
             ->setTo(array_filter(explode(',', $receivers)))

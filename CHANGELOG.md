@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres
 to [Semantic Versioning](http://semver.org/).
 
+## 4.1.0 - Unreleased
+
+> **Security**
+> The `confirmation` text was accepted unsigned, so the confirmation mail could be abused to send arbitrary text to any address.
+> Sign it in your form template (`{{ hiddenInput('confirmation', entry.confirmation|hash) }}`) and set `allowUnsignedConfirmation` to `false`.
+
+- added support for a signed `confirmation` body param (`|hash`); signed values are always accepted
+- added the deprecated setting `allowUnsignedConfirmation` (default `true`, env `HOMM_FORM_ALLOW_UNSIGNED_CONFIRMATION`); unsigned confirmation texts are logged as deprecation and will be rejected in the next major release
+- confirmation texts with an invalid signature are ignored (no confirmation mail, no error)
+- unsigned confirmation texts longer than 20,000 characters are ignored
+- the reply-to address is only used (reply-to header and confirmation mail) when it is a single valid e-mail address; invalid values no longer abort the request after the submission was saved
+
 ## 4.0.0 - 2026-02-27
 
 - renamed plugin

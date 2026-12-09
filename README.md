@@ -56,10 +56,40 @@ Example form submission:
     {# Optional: a field name which contains the reply address #}
     {{ hiddenInput('replyto', 'email'|hash) }}
 
-    {# Optional: a confirmation text which will be sent to the email address provided by "replyto" #}
-    <textarea name="confirmation" style="display: none;">{{ entry.confirmation }}</textarea>
+    {# Optional: a confirmation text which will be sent to the email address provided by "replyto" (must be signed with `|hash`) #}
+    {{ hiddenInput('confirmation', entry.confirmation|hash) }}
 </form>
 ```
+
+### Signed confirmation text
+
+The confirmation mail is sent to an address entered by the visitor, so its text must be signed with `|hash`
+(like `receivers`, `subject` and `replyto`). Otherwise anyone could send arbitrary text to any address through your mailer.
+
+- A signed `confirmation` is always accepted.
+- A `confirmation` with an invalid signature is ignored (the form is saved and the notification is sent, but no confirmation mail).
+- An unsigned `confirmation` is only accepted while the **deprecated** setting `allowUnsignedConfirmation` is enabled
+  (default `true` in 4.x for backward compatibility; each use is written to the Craft deprecation log).
+  **This setting will be removed in the next major release**, which only accepts signed confirmation texts.
+- The confirmation mail is only sent when the reply-to value is a single valid e-mail address.
+
+Migrate existing forms:
+
+1. Replace `<textarea name="confirmation" …>{{ text }}</textarea>` with `{{ hiddenInput('confirmation', text|hash) }}`.
+2. Set `allowUnsignedConfirmation` to `false` (plugin settings, `config/hommform.php` or `HOMM_FORM_ALLOW_UNSIGNED_CONFIRMATION=false`).
+
+## Settings
+
+All settings can be changed in the control panel or overridden in `config/hommform.php` (see [`src/config.php`](src/config.php)):
+
+| Setting | Default | Description |
+|---|---|---|
+| `enableCpSection` | `true` | Show the form requests in the control panel |
+| `storagePath` | `@storage/form` | Where uploads are stored (`HOMM_FORM_STORAGE_PATH`) |
+| `allowedFileTypes` | `jpg, jpeg, …` | Allowed upload file extensions |
+| `recaptchaSiteKey`, `recaptchaSecret`, `recaptchaScoreThreshold` | – | reCAPTCHA v3 |
+| `htmlMailTemplatePath`, `textMailTemplatePath` | `null` | Custom mail templates |
+| `allowUnsignedConfirmation` | `true` | **Deprecated**, see above (`HOMM_FORM_ALLOW_UNSIGNED_CONFIRMATION`) |
 
 After submitting a form, you can view, search and export them in the control panel.
 
