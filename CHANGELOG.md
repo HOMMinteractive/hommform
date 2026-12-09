@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres
 to [Semantic Versioning](http://semver.org/).
 
-## 4.1.0 - Unreleased
+## 4.1.0 - 2026-12-09
 
 > **Security**
 > The `confirmation` text was accepted unsigned, so the confirmation mail could be abused to send arbitrary text to any address.
@@ -18,6 +18,7 @@ to [Semantic Versioning](http://semver.org/).
 - the reply-to address is only used (reply-to header and confirmation mail) when it is a single valid e-mail address; invalid values no longer abort the request after the submission was saved
 - added signed, time-limited download links for uploads in notification e-mails (`downloadLinkDuration`, off by default)
 - added `craft.hommform.downloadUrl()` for custom mail templates
+- uploads are only shown inline in the control panel for passive file types (images, PDF, text); other files such as SVG are downloaded
 
 ## 4.0.0 - 2026-02-27
 

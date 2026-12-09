@@ -88,6 +88,7 @@ All settings can be changed in the control panel or overridden in `config/hommfo
 | `storagePath` | `@storage/form` | Where uploads are stored (`HOMM_FORM_STORAGE_PATH`) |
 | `allowedFileTypes` | `jpg, jpeg, …` | Allowed upload file extensions |
 | `recaptchaSiteKey`, `recaptchaSecret`, `recaptchaScoreThreshold` | – | reCAPTCHA v3 |
+| `downloadLinkDuration` | `0` | Signed download links in notification e-mails, see below (seconds or ISO 8601, `0` = off) |
 | `htmlMailTemplatePath`, `textMailTemplatePath` | `null` | Custom mail templates |
 | `allowUnsignedConfirmation` | `true` | **Deprecated**, see above (`HOMM_FORM_ALLOW_UNSIGNED_CONFIRMATION`) |
 
