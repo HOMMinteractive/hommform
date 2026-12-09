@@ -93,6 +93,19 @@ All settings can be changed in the control panel or overridden in `config/hommfo
 
 After submitting a form, you can view, search and export them in the control panel.
 
+## Download links for uploads
+
+Uploads are stored in the storage path (default `@storage/form`), never attached to the notification e-mail.
+By default the e-mail links each file to the control panel (`hommform/download/…`), which needs a login with
+access to the plugin.
+
+For receivers without a control panel account, enable signed download links: set **Validity of signed download
+links** in the plugin settings or `downloadLinkDuration` in `config/hommform.php` (seconds or an ISO 8601 duration,
+e.g. `'P30D'`). Notification e-mails then link to `/hommform/file/<folder>/<file>?expires=…&s=…` on the site:
+the link is signed with the Craft security key (`CRAFT_SECURITY_KEY`), works without a login until it expires and
+always downloads the file as an attachment. Changing the security key invalidates all links. `0` (default)
+disables the route. Custom mail templates can use `craft.hommform.downloadUrl(item.folder, item.name)`.
+
 ## Form submission error codes:
 
 - `C955-JTS0`: Failed to verify reCAPTCHA response
