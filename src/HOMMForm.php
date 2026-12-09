@@ -14,6 +14,8 @@ use Craft;
 use craft\base\Plugin;
 use craft\console\Application as ConsoleApplication;
 use craft\events\RegisterUrlRulesEvent;
+use craft\events\RegisterUserPermissionsEvent;
+use craft\services\UserPermissions;
 use craft\web\twig\variables\CraftVariable;
 use craft\web\UrlManager;
 use homm\hommform\models\Settings;
@@ -45,6 +47,12 @@ class HOMMForm extends Plugin
      * @var HOMMForm
      */
     public static $plugin;
+
+    /**
+     * Permission to view, download, export and delete submissions in the control panel
+     * (Craft's own "Access HOMM Form" permission of the CP section).
+     */
+    public const PERMISSION_ACCESS = 'accessPlugin-hommform';
 
     // Public Properties
     // =========================================================================
@@ -94,6 +102,25 @@ class HOMMForm extends Plugin
                 $event->rules['hommform/delete'] = 'hommform/viewer/delete';
             }
         );
+
+        // Craft only lists "Access HOMM Form" when the CP section is enabled; without it the
+        // permission is still needed for download links (notification e-mails), so list it here
+        if (! $this->hasCpSection) {
+            Event::on(
+                UserPermissions::class,
+                UserPermissions::EVENT_REGISTER_PERMISSIONS,
+                function (RegisterUserPermissionsEvent $event) {
+                    $event->permissions[] = [
+                        'heading' => Craft::t('hommform', 'HOMM Form'),
+                        'permissions' => [
+                            self::PERMISSION_ACCESS => [
+                                'label' => Craft::t('hommform', 'View, download, export and delete form requests'),
+                            ],
+                        ],
+                    ];
+                }
+            );
+        }
 
         Event::on(
             UrlManager::class,

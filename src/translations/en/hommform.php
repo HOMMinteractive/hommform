@@ -45,4 +45,6 @@ return [
     'Allow unsigned confirmation texts (deprecated)' => 'Allow unsigned confirmation texts (deprecated)',
     'Deprecated, will be removed in the next major release. Unsigned confirmation texts can be abused to send arbitrary mail. Sign the confirmation text in your form template (`entry.confirmation|hash`) and disable this setting. When disabled, unsigned texts are ignored: the form is still saved and the notification is sent, only the confirmation mail is skipped.' => 'Deprecated, will be removed in the next major release. Unsigned confirmation texts can be abused to send arbitrary mail. Sign the confirmation text in your form template (`entry.confirmation|hash`) and disable this setting. When disabled, unsigned texts are ignored: the form is still saved and the notification is sent, only the confirmation mail is skipped.',
     'Unsigned confirmation texts are accepted.' => 'Unsigned confirmation texts are accepted.',
+    'HOMM Form' => 'HOMM Form',
+    'View, download, export and delete form requests' => 'View, download, export and delete form requests',
 ];

@@ -94,6 +94,13 @@ All settings can be changed in the control panel or overridden in `config/hommfo
 
 After submitting a form, you can view, search and export them in the control panel.
 
+## Permissions
+
+Viewing, downloading, exporting and deleting form requests in the control panel needs the permission
+**Access HOMM Form** (`accessPlugin-hommform`, under General → Access the control panel); admins always have it.
+With `enableCpSection` set to `false`, the permission is listed under **HOMM Form** instead, so control panel
+download links from notification e-mails keep working for these users.
+
 ## Download links for uploads
 
 Uploads are stored in the storage path (default `@storage/form`), never attached to the notification e-mail.

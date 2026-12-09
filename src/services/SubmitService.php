@@ -100,10 +100,10 @@ class SubmitService extends Component
     /**
      * Verify a reCAPTCHA token.
      *
-     * @param string $response the value from the g-recaptcha-response field
+     * @param string|null $response the value from the g-recaptcha-response field
      * @return bool whether the token is valid and meets the score threshold
      */
-    public function validateReCaptcha(string $response): bool
+    public function validateReCaptcha(?string $response): bool
     {
         $secret = App::parseEnv(HOMMForm::$plugin->getSettings()->recaptchaSecret);
         $scoreThreshold = HOMMForm::$plugin->getSettings()->recaptchaScoreThreshold;
@@ -111,6 +111,10 @@ class SubmitService extends Component
         if (! $secret) {
             // If no secret is set, skip reCAPTCHA validation
             return true;
+        }
+
+        if ($response === null || $response === '') {
+            return false;
         }
 
         try {
@@ -265,7 +269,8 @@ class SubmitService extends Component
         $submission->replyto = is_string($replyto) ? $replyto : null;
 
         $submission->ip = $request->getUserIP();
-        $submission->recaptchaResponse = $request->getBodyParam('g-recaptcha-response');
+        $recaptchaResponse = $request->getBodyParam('g-recaptcha-response');
+        $submission->recaptchaResponse = is_string($recaptchaResponse) ? $recaptchaResponse : null;
         $submission->confirmation = $this->resolveConfirmation($request->getBodyParam('confirmation'));
 
         // remove the elements that belong in the payload instead of the
