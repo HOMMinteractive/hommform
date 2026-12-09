@@ -2,7 +2,7 @@
     "name": "homm/hommform",
     "description": "Submit and view forms",
     "type": "craft-plugin",
-    "version": "4.1.0",
+    "version": "4.1.1",
     "keywords": [
         "craft",
         "cms",

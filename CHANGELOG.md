@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres
 to [Semantic Versioning](http://semver.org/).
 
+## 4.1.1 - 2026-12-09
+
+> **Security**
+> The control panel actions to download, export and delete submissions only required a login, so any logged-in user could read or delete all form requests; they now require the **Access HOMM Form** permission (`accessPlugin-hommform`).
+> Upgrade note: admins keep full access; non-admin users or user groups that work with form requests (including control panel download links in notification e-mails) need **Access HOMM Form**, which was already required to open the control panel section.
+
+- download, export and delete only work as control panel requests and need the `accessPlugin-hommform` permission
+- with `enableCpSection` set to `false`, the permission is listed under “HOMM Form” in the user permissions
+- missing or invalid form IDs in export and delete return a 400 error instead of a server error
+- fixed form submissions failing when no reCAPTCHA response was sent and reCAPTCHA is disabled
+- fixed the form list in the control panel on MySQL with `ONLY_FULL_GROUP_BY`
+
 ## 4.1.0 - 2026-12-09
 
 > **Security**
