@@ -38,6 +38,15 @@
     value: settings['allowedFileTypes'] ? settings['allowedFileTypes']|join(',') : '',
 }) }}
 
+{{ forms.textField({
+    label: 'Validity of signed download links'|t('hommform'),
+    instructions: 'Notification e-mails link uploads with signed, time-limited URLs that work without a control panel login. Seconds or an ISO 8601 duration (e.g. P30D); 0 disables them and the e-mails link to the control panel.'|t('hommform'),
+    id: 'downloadLinkDuration',
+    name: 'downloadLinkDuration',
+    value: settings['downloadLinkDuration'] ?? 0,
+    errors: settings.getErrors('downloadLinkDuration'),
+}) }}
+
 <hr>
 
 {{ forms.autosuggestField({

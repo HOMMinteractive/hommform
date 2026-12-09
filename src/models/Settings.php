@@ -54,6 +54,12 @@ class Settings extends Model
     public ?string $textMailTemplatePath = null;
 
     /**
+     * Validity of signed download links in notification e-mails, in seconds or as an ISO 8601
+     * duration (e.g. `P30D`). `0` (default) disables them: e-mails link to the control panel.
+     */
+    public int|string|null $downloadLinkDuration = 0;
+
+    /**
      * Whether an unsigned `confirmation` body param is still accepted.
      *
      * Accepts a boolean or an environment variable (e.g. `$HOMM_FORM_ALLOW_UNSIGNED_CONFIRMATION`).
@@ -111,7 +117,29 @@ class Settings extends Model
             ['textMailTemplatePath', 'string'],
             ['textMailTemplatePath', 'default', 'value' => null],
 
+            ['downloadLinkDuration', 'default', 'value' => 0],
+            ['downloadLinkDuration', 'validateDuration'],
             ['allowUnsignedConfirmation', 'safe'],
         ];
+    }
+
+    /**
+     * Accepts seconds or an ISO 8601 duration (see ConfigHelper::durationInSeconds()).
+     */
+    public function validateDuration(string $attribute): void
+    {
+        $value = $this->$attribute;
+
+        if ($value === null || $value === '' || $value === 0 || $value === '0') {
+            return;
+        }
+
+        try {
+            if (\craft\helpers\ConfigHelper::durationInSeconds($value) < 0) {
+                $this->addError($attribute, 'The duration must not be negative.');
+            }
+        } catch (\Throwable) {
+            $this->addError($attribute, 'Enter seconds or an ISO 8601 duration such as P30D.');
+        }
     }
 }

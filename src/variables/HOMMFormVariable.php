@@ -39,4 +39,13 @@ class HOMMFormVariable
     {
         return HOMMForm::$plugin->submitService->recaptcha();
     }
+
+    /**
+     * Download URL of an uploaded file for notification e-mails: signed and time-limited
+     * when `downloadLinkDuration` is set, otherwise the control panel URL.
+     */
+    public function downloadUrl(string $folder, string $name): string
+    {
+        return HOMMForm::$plugin->downloadService->getUrl($folder, $name);
+    }
 }

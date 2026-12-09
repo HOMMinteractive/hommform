@@ -38,6 +38,10 @@ return [
     'recaptchaSecret' => App::env('RECAPTCHA_SECRET_KEY'),
     'recaptchaScoreThreshold' => App::env('RECAPTCHA_SCORE_THRESHOLD'),
 
+    // signed, time-limited download links for uploads in notification emails (no control panel
+    // login needed); seconds or an ISO 8601 duration such as 'P30D', 0 = off (links to the control panel)
+    'downloadLinkDuration' => 0,
+
     // custom templates for the notification emails
     'htmlMailTemplatePath' => null,
     'textMailTemplatePath' => null,
