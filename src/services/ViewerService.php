@@ -37,9 +37,13 @@ class ViewerService extends Component
      */
     public function getForms(): array
     {
-        $result = $this->query()->groupBy('formId')->all();
-
-        return array_column($result, 'formId');
+        // only select formId (MySQL ONLY_FULL_GROUP_BY rejects `SELECT *` with GROUP BY)
+        return (new Query())
+            ->select(['formId'])
+            ->distinct()
+            ->from(['{{%homm_form_submissions}}'])
+            ->orderBy(['formId' => SORT_ASC])
+            ->column();
     }
 
     /**
