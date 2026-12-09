@@ -33,7 +33,15 @@ class ViewerController extends Controller
             throw new \yii\web\NotFoundHttpException(Craft::t('hommform', 'File not found.'));
         }
 
-        return Craft::$app->response->sendFile($filePath, basename($filePath), ['inline' => true]);
+        // only show passive file types inline; everything else (e.g. SVG with scripts) is
+        // downloaded so it cannot run in the control panel origin
+        $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+        $inline = in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf', 'txt'], true);
+
+        $response = Craft::$app->getResponse();
+        $response->getHeaders()->set('X-Content-Type-Options', 'nosniff');
+
+        return $response->sendFile($filePath, basename($filePath), ['inline' => $inline]);
     }
 
     public function actionExport()

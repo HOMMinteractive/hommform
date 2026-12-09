@@ -57,7 +57,7 @@ class DownloadService extends Component
 
     public function signedLinksEnabled(): bool
     {
-        return $this->getLinkDuration() > 0;
+        return $this->getLinkDuration() > 0 && $this->getSigningKey() !== '';
     }
 
     /**
@@ -120,8 +120,17 @@ class DownloadService extends Component
 
     private function sign(string $folder, string $name, int $expires): string
     {
-        $key = Craft::$app->getConfig()->getGeneral()->securityKey;
+        $key = $this->getSigningKey();
+        if ($key === '') {
+            // never sign with an empty key (links would be forgeable)
+            throw new \yii\base\InvalidConfigException('HOMM Form signed download links need a Craft security key.');
+        }
 
         return hash_hmac('sha256', implode("\n", ['hommform-download', $folder, $name, $expires]), $key);
+    }
+
+    private function getSigningKey(): string
+    {
+        return (string) Craft::$app->getConfig()->getGeneral()->securityKey;
     }
 }

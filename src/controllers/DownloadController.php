@@ -38,10 +38,14 @@ class DownloadController extends Controller
         }
 
         $request = Craft::$app->getRequest();
-        $expires = (int) $request->getQueryParam('expires');
-        $signature = (string) $request->getQueryParam('s');
+        $expires = $request->getQueryParam('expires');
+        $signature = $request->getQueryParam('s');
 
-        if (! $downloads->verify($id, $file, $expires, $signature)) {
+        if (
+            ! is_string($expires) || ! ctype_digit($expires) ||
+            ! is_string($signature) ||
+            ! $downloads->verify($id, $file, (int) $expires, $signature)
+        ) {
             throw new ForbiddenHttpException(Craft::t('hommform', 'This download link is invalid or has expired.'));
         }
 
