@@ -26,18 +26,22 @@ class ViewerController extends Controller
 
     public function actionDownload(string $id, string $file)
     {
-        // prevent path traversal by stripping directory separators from the
-        // uploaded file name and ensuring the id is alphanumeric/hyphen.
-        $id = preg_replace('/[^a-zA-Z0-9\-]/', '', $id);
-        $file = basename($file);
+        // folder and file name are reduced to safe characters (no path traversal)
+        $filePath = HOMMForm::$plugin->downloadService->resolvePath($id, $file);
 
-        $filePath = Craft::getAlias(HOMMForm::$plugin->getSettings()->storagePath) . '/' . $id . '/' . $file;
-
-        if (! is_file($filePath)) {
+        if ($filePath === null) {
             throw new \yii\web\NotFoundHttpException(Craft::t('hommform', 'File not found.'));
         }
 
-        return Craft::$app->response->sendFile($filePath, $file, ['inline' => true]);
+        // only show passive file types inline; everything else (e.g. SVG with scripts) is
+        // downloaded so it cannot run in the control panel origin
+        $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+        $inline = in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf', 'txt'], true);
+
+        $response = Craft::$app->getResponse();
+        $response->getHeaders()->set('X-Content-Type-Options', 'nosniff');
+
+        return $response->sendFile($filePath, basename($filePath), ['inline' => $inline]);
     }
 
     public function actionExport()

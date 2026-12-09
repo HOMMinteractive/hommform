@@ -20,6 +20,7 @@ use homm\hommform\models\Settings;
 use homm\hommform\services\ViewerService;
 use homm\hommform\services\SubmitService;
 use homm\hommform\services\ErrorService;
+use homm\hommform\services\DownloadService;
 use homm\hommform\variables\HOMMFormVariable;
 use yii\base\Event;
 
@@ -33,6 +34,7 @@ use yii\base\Event;
  * @property  ViewerService $viewerService
  * @property  SubmitService $submitService
  * @property  ErrorService  $errorService
+ * @property  DownloadService $downloadService
  */
 class HOMMForm extends Plugin
 {
@@ -74,6 +76,7 @@ class HOMMForm extends Plugin
             'viewerService' => ViewerService::class,
             'submitService' => SubmitService::class,
             'errorService' => ErrorService::class,
+            'downloadService' => DownloadService::class,
         ]);
 
         $this->hasCpSection = HOMMForm::$plugin->getSettings()->enableCpSection;
@@ -97,6 +100,8 @@ class HOMMForm extends Plugin
             UrlManager::EVENT_REGISTER_SITE_URL_RULES,
             function (RegisterUrlRulesEvent $event) {
                 $event->rules['hommform/submit'] = 'hommform/submit/index';
+                // Signed download links from notification e-mails (only when downloadLinkDuration is set)
+                $event->rules[DownloadService::SITE_ROUTE . '/<id:[a-zA-Z0-9\-]+>/<file:[^\/]+>'] = 'hommform/download/index';
             }
         );
 

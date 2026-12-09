@@ -12,7 +12,7 @@
                     {% if confirmation %}
                         {{ item.name }}
                     {% else %}
-                        <a href="{{ cpUrl('hommform/download/' ~ item.folder ~ '/' ~ item.name) }}" target="_blank" title="{{ item.name }}" class="table-item">{{ item.name }}</a>
+                        <a href="{{ craft.hommform.downloadUrl(item.folder, item.name) }}" target="_blank" title="{{ item.name }}" class="table-item">{{ item.name }}</a>
                     {% endif %}
                 {%- elseif item is array -%}
                     {%- for value in item|map(v => v is array ? v : [v]) -%}

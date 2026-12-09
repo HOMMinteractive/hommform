@@ -16,6 +16,8 @@ to [Semantic Versioning](http://semver.org/).
 - confirmation texts with an invalid signature are ignored (no confirmation mail, no error)
 - unsigned confirmation texts longer than 20,000 characters are ignored
 - the reply-to address is only used (reply-to header and confirmation mail) when it is a single valid e-mail address; invalid values no longer abort the request after the submission was saved
+- added signed, time-limited download links for uploads in notification e-mails (`downloadLinkDuration`, off by default)
+- added `craft.hommform.downloadUrl()` for custom mail templates
 
 ## 4.0.0 - 2026-02-27
 
